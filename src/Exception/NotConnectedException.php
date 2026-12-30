@@ -24,7 +24,9 @@
 
 namespace Psyhomo\Gearman\Exception;
 
-
+/**
+ * Class NotConnectedException
+ */
 class NotConnectedException extends \RuntimeException {
     public function __construct(){
         parent::__construct('Not connected to a server.');

@@ -24,6 +24,9 @@
 
 namespace Psyhomo\Gearman\Exception;
 
+/**
+ * Class NoRegisteredFunctionException
+ */
 class NoRegisteredFunctionException extends \RuntimeException {
     public function __construct(){
         parent::__construct('Function not registered with worker');

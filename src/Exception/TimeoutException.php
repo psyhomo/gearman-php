@@ -8,6 +8,9 @@
 
 namespace Psyhomo\Gearman\Exception;
 
+/**
+ * Class TimeoutException
+ */
 class TimeoutException extends \RuntimeException {
     public function __construct(){
         parent::__construct("Timeout occurred.");

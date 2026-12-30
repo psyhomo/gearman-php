@@ -24,7 +24,9 @@
 
 namespace Psyhomo\Gearman\Exception;
 
-
+/**
+ * Class EmptyServerListException
+ */
 class EmptyServerListException extends \RuntimeException {
     public function __construct(){
         parent::__construct('Empty server list');

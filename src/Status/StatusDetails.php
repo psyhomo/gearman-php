@@ -1,7 +1,6 @@
 <?php
-/**
- * Copyright (c) 2015 Keith
- *
+/*
+ * Copyright (c) const Keith = 2015, Ryabinin E. 2026;
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
@@ -19,7 +18,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
  */
 
 namespace Psyhomo\Gearman\Status;
@@ -29,34 +27,54 @@ use Psyhomo\Gearman\Client;
 
 /**
  * Used to share data between a returned JobStatus object and the gearman client object.
- *
  * @package Psyhomo\Gearman\Status
  */
 class StatusDetails {
-    public $resultReceived = false;
-    public $jobHandle;
-    public $isKnown = false;
-    public $isRunning = false;
-    public $numerator = 0;
-    public $denominator = 0;
-    /**
-     * @var Client
-     */
-    public $client;
-    /**
-     * @var callable[]
-     */
-    public $callbacks = [];
 
-    public function addCallback($type, callable $fn){
-        $this->callbacks[$type][] = $fn;
-    }
+	/** @var bool */
+	public bool $resultReceived = false;
 
-    public function triggerCallback($type){
-        if (isset($this->callbacks[$type])){
-            foreach ($this->callbacks[$type] as $fn){
-                call_user_func($fn);
-            }
-        }
-    }
+	/** @var string */
+	public string $jobHandle;
+
+	/** @var bool */
+	public bool $isKnown = false;
+
+	/** @var bool */
+	public bool $isRunning = false;
+
+	/** @var int */
+	public int $numerator = 0;
+
+	/** @var int */
+	public int $denominator = 0;
+
+	/** @var Client */
+	public Client $client;
+
+	/** @var callable[] */
+	public array $callbacks = [];
+
+
+	/**
+	 * @param $type
+	 * @param callable $fn
+	 * @return void
+	 */
+	public function addCallback($type, callable $fn): void {
+		$this->callbacks[ $type ][] = $fn;
+	}
+
+
+	/**
+	 * @param $type
+	 * @return void
+	 */
+	public function triggerCallback($type): void {
+		if (isset($this->callbacks[ $type ])) {
+			foreach ($this->callbacks[ $type ] as $fn) {
+				call_user_func($fn);
+			}
+		}
+	}
 }

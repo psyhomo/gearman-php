@@ -26,6 +26,9 @@ namespace Psyhomo\Gearman\Exception;
 
 use Psyhomo\Gearman\Protocol\Packet;
 
+/**
+ * Class ErrorException
+ */
 class ErrorException extends \RuntimeException {
     public function __construct(Packet $packet){
         $message = sprintf("Error packet received: [%s] %s", $packet->getArgument(0), $packet->getArgument(1));

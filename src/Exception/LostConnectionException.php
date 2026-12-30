@@ -24,6 +24,9 @@
 
 namespace Psyhomo\Gearman\Exception;
 
+/**
+ * Class LostConnectionException
+ */
 class LostConnectionException extends \RuntimeException {
     public function __construct(){
         parent::__construct('Connection lost during operation');

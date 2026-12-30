@@ -24,7 +24,9 @@
 
 namespace Psyhomo\Gearman\Exception;
 
-
+/**
+ * Class UnexpectedPacketException
+ */
 class UnexpectedPacketException extends \RuntimeException {
     public function __construct(){
         parent::__construct('Unexpected packet data received');

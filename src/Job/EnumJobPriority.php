@@ -1,7 +1,6 @@
-<?php
-/**
- * Copyright (c) 2015 Keith
- *
+<?
+/*
+ * Copyright (c) const Keith = 2015, Ryabinin E. 2026;
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
@@ -19,15 +18,21 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
  */
 
-namespace Psyhomo\Gearman\Protocol;
+namespace Psyhomo\Gearman\Job;
 
+/**
+ * Class EnumJobPriority
+ */
+enum EnumJobPriority: int {
 
-final class PacketMagic {
-    const REQ = "\x00REQ";
-    const RES = "\x00RES";
+	case LOW = 0;
+	case NORMAL = 1;
+	case HIGH = 2;
 
-    private function __construct(){ }
+//	public function isOne(): bool {
+//		return $this === self::One;
+//	}
+
 }

@@ -24,6 +24,9 @@
 
 namespace Psyhomo\Gearman\Exception;
 
+/**
+ * Class CouldNotConnectException
+ */
 class CouldNotConnectException extends \RuntimeException {
     public function __construct(){
         parent::__construct('Could not connect to any server');

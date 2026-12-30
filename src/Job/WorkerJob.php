@@ -1,7 +1,6 @@
 <?php
-/**
- * Copyright (c) 2015 Keith
- *
+/*
+ * Copyright (c) const Keith = 2015, Ryabinin E. 2026;
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
@@ -19,136 +18,173 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
  */
 
 namespace Psyhomo\Gearman\Job;
 
+use InvalidArgumentException;
+use Psyhomo\Gearman\Protocol\EnumPacketMagic;
+use Psyhomo\Gearman\Protocol\EnumPacketType;
 use Psyhomo\Gearman\Protocol\Packet;
-use Psyhomo\Gearman\Protocol\PacketMagic;
-use Psyhomo\Gearman\Protocol\PacketType;
 
 /**
  * Provides information regarding a job to worker functions.
- *
  * @package Psyhomo\Gearman\Job
  */
 class WorkerJob {
-    private $jobDetails;
-    private $resultSent = false;
-    private $timeout = false;
 
-    public function __construct(JobDetails $details, $timeout = false){
-        $this->jobDetails = $details;
-        $this->setTimeout($timeout);
-    }
+	/** @var JobDetails */
+	private JobDetails $jobDetails;
 
-    public function getJobHandle(){
-        return $this->jobDetails->jobHandle;
-    }
+	/** @var bool */
+	private bool $resultSent = false;
 
-    public function getWorkload(){
-        return $this->jobDetails->workload;
-    }
-
-    public function getUniqueId(){
-        return $this->jobDetails->unique;
-    }
-
-    public function getFunction(){
-        return $this->jobDetails->function;
-    }
-
-    /**
-     * Send a data packet back to the client
-     *
-     * @param $data
-     */
-    public function sendData($data){
-        $packet = new Packet(PacketMagic::REQ, PacketType::WORK_DATA, [$this->jobDetails->jobHandle, $data]);
-
-        $this->send($packet);
-    }
-
-    /**
-     * Send progress status information back to the client.
-     *
-     * @param $numerator
-     * @param $denominator
-     */
-    public function sendStatus($numerator, $denominator){
-        $packet = new Packet(PacketMagic::REQ, PacketType::WORK_STATUS, [$this->jobDetails->jobHandle, $numerator, $denominator]);
-        $this->send($packet);
-    }
-
-    /**
-     * Send warning information back to the client
-     *
-     * @param $data
-     */
-    public function sendWarning($data){
-        $packet = new Packet(PacketMagic::REQ, PacketType::WORK_WARNING, [$this->jobDetails->jobHandle, $data]);
-        $this->send($packet);
-    }
-
-    /**
-     * Send final data back to the client and mark the job as complete.
-     *
-     * @param string $data
-     */
-    public function sendComplete($data = ''){
-        if (!$this->resultSent){
-            $packet = new Packet(PacketMagic::REQ, PacketType::WORK_COMPLETE, [$this->jobDetails->jobHandle, $data]);
-            $this->send($packet);
-            $this->resultSent = true;
-        }
-    }
-
-    /**
-     * Mark the job as failed.
-     */
-    public function sendFail(){
-        if (!$this->resultSent){
-            $packet = new Packet(PacketMagic::REQ, PacketType::WORK_FAIL, [$this->jobDetails->jobHandle]);
-            $this->send($packet);
-            $this->resultSent = true;
-        }
-    }
-
-    /**
-     * Send an exception back to the client and mark the job as failed.
-     *
-     * @param $exception
-     */
-    public function sendException($exception){
-        if (!$this->resultSent){
-            $packet = new Packet(PacketMagic::REQ, PacketType::WORK_EXCEPTION, [$this->jobDetails->jobHandle, $exception]);
-            $this->send($packet);
-            $this->sendFail();
-        }
-    }
-
-    /**
-     * Configure a timeout when waiting for foreground job results.
-     *
-     * @param int|bool $timeout Timeout in milliseconds or false for no timeout
-     */
-    public function setTimeout($timeout){
-        if ($timeout === true){
-            $timeout = ini_get('default_socket_timeout');
-        } else if ($timeout === -1){
-            $timeout = false;
-        }
-
-        if ($timeout < 0){
-            throw new \InvalidArgumentException('Timeout must be a positive integer or false.');
-        }
+	/** @var bool|int */
+	private bool $timeout = false;
 
 
-        $this->timeout = $timeout;
-    }
+	/**
+	 * @param JobDetails $details
+	 * @param bool|int $timeout
+	 */
+	public function __construct(JobDetails $details, bool|int $timeout = false) {
+		$this->jobDetails = $details;
+		$this->setTimeout($timeout);
+	}
 
-    private function send(Packet $packet){
-        $this->jobDetails->connection->writePacket($packet, $this->timeout);
-    }
+
+	/**
+	 * @return string
+	 */
+	public function getJobHandle(): string {
+		return $this->jobDetails->jobHandle;
+	}
+
+
+	/**
+	 * @return string
+	 */
+	public function getWorkload(): string {
+		return $this->jobDetails->workload;
+	}
+
+
+	/**
+	 * @return string|null
+	 */
+	public function getUniqueId(): ?string {
+		return $this->jobDetails->unique;
+	}
+
+
+	/**
+	 * @return string
+	 */
+	public function getFunction(): string {
+		return $this->jobDetails->function;
+	}
+
+
+	/**
+	 * Send a data packet back to the client
+	 * @param string $data
+	 * @return void
+	 */
+	public function sendData(string $data): void {
+		$packet = new Packet(EnumPacketMagic::REQ, EnumPacketType::WORK_DATA, [$this->jobDetails->jobHandle, $data]);
+
+		$this->send($packet);
+	}
+
+
+	/**
+	 * Send progress status information back to the client.
+	 * @param $numerator
+	 * @param $denominator
+	 * @return void
+	 */
+	public function sendStatus($numerator, $denominator): void {
+		$packet = new Packet(EnumPacketMagic::REQ, EnumPacketType::WORK_STATUS, [$this->jobDetails->jobHandle, $numerator, $denominator]);
+		$this->send($packet);
+	}
+
+
+	/**
+	 * Send warning information back to the client
+	 * @param string $data
+	 * @return void
+	 */
+	public function sendWarning(string $data): void {
+		$packet = new Packet(EnumPacketMagic::REQ, EnumPacketType::WORK_WARNING, [$this->jobDetails->jobHandle, $data]);
+		$this->send($packet);
+	}
+
+
+	/**
+	 * Send final data back to the client and mark the job as complete.
+	 * @param string $data
+	 * @return void
+	 */
+	public function sendComplete(string $data = ''): void {
+		if (!$this->resultSent) {
+			$packet = new Packet(EnumPacketMagic::REQ, EnumPacketType::WORK_COMPLETE, [$this->jobDetails->jobHandle, $data]);
+			$this->send($packet);
+			$this->resultSent = true;
+		}
+	}
+
+
+	/**
+	 * Mark the job as failed.
+	 * @return void
+	 */
+	public function sendFail(): void {
+		if (!$this->resultSent) {
+			$packet = new Packet(EnumPacketMagic::REQ, EnumPacketType::WORK_FAIL, [$this->jobDetails->jobHandle]);
+			$this->send($packet);
+			$this->resultSent = true;
+		}
+	}
+
+
+	/**
+	 * Send an exception back to the client and mark the job as failed.
+	 * @param string $exception
+	 * @return void
+	 */
+	public function sendException(string $exception): void {
+		if (!$this->resultSent) {
+			$packet = new Packet(EnumPacketMagic::REQ, EnumPacketType::WORK_EXCEPTION, [$this->jobDetails->jobHandle, $exception]);
+			$this->send($packet);
+			$this->sendFail();
+		}
+	}
+
+
+	/**
+	 * Configure a timeout when waiting for foreground job results.
+	 * @param int|bool $timeout Timeout in milliseconds or false for no timeout
+	 */
+	public function setTimeout(bool|int $timeout): void {
+		if ($timeout === true) {
+			$timeout = ini_get('default_socket_timeout');
+		} else if ($timeout === -1) {
+			$timeout = false;
+		}
+
+		if ($timeout < 0) {
+			throw new InvalidArgumentException('Timeout must be a positive integer or false.');
+		}
+
+
+		$this->timeout = $timeout;
+	}
+
+
+	/**
+	 * @param Packet $packet
+	 */
+	private function send(Packet $packet): void {
+		$this->jobDetails->connection->writePacket($packet, $this->timeout);
+	}
 }

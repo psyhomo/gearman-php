@@ -1,7 +1,6 @@
 <?php
-/**
- * Copyright (c) 2015 Keith
- *
+/*
+ * Copyright (c) const Keith = 2015, Ryabinin E. 2026;
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
@@ -19,64 +18,97 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
  */
 
 namespace Psyhomo\Gearman\Status;
 
 /**
  * Provides access to status information regarding a job.
- *
  * @param StatusDetails $details
  */
 class JobStatus {
-    /**
-     * @var StatusDetails
-     */
-    private $statusDetails;
+
+	/** @var StatusDetails */
+	private StatusDetails $statusDetails;
 
 
-    public function __construct(StatusDetails $details){
-        $this->statusDetails = $details;
-    }
+	/**
+	 * @param StatusDetails $details
+	 */
+	public function __construct(StatusDetails $details) {
+		$this->statusDetails = $details;
+	}
 
-    public function isResultReceived(){
-        return $this->statusDetails->resultReceived;
-    }
 
-    public function getJobHandle(){
-        return $this->statusDetails->jobHandle;
-    }
+	/**
+	 * @return bool
+	 */
+	public function isResultReceived(): bool {
+		return $this->statusDetails->resultReceived;
+	}
 
-    public function isKnown(){
-        return $this->statusDetails->isKnown;
-    }
 
-    public function isRunning(){
-        return $this->statusDetails->isRunning;
-    }
+	/**
+	 * @return string
+	 */
+	public function getJobHandle(): string {
+		return $this->statusDetails->jobHandle;
+	}
 
-    public function getNumerator(){
-        return $this->statusDetails->numerator;
-    }
 
-    public function getDenominator(){
-        return $this->statusDetails->denominator;
-    }
+	/**
+	 * @return bool
+	 */
+	public function isKnown(): bool {
+		return $this->statusDetails->isKnown;
+	}
 
-    public function getProgressPercentage(){
-        if ($this->statusDetails->denominator === 0){
-            return 0;
-        }
 
-        return $this->statusDetails->numerator / $this->statusDetails->denominator;
-    }
+	/**
+	 * @return bool
+	 */
+	public function isRunning(): bool {
+		return $this->statusDetails->isRunning;
+	}
 
-    public function onComplete(callable $fn){
-        $wrapper = function() use ($fn){
-            return call_user_func($fn, $this);
-        };
 
-        $this->statusDetails->addCallback('complete', $wrapper);
-    }
+	/**
+	 * @return int
+	 */
+	public function getNumerator(): int {
+		return $this->statusDetails->numerator;
+	}
+
+
+	/**
+	 * @return int
+	 */
+	public function getDenominator(): int {
+		return $this->statusDetails->denominator;
+	}
+
+
+	/**
+	 * @return float
+	 */
+	public function getProgressPercentage(): float {
+		if ($this->statusDetails->denominator === 0) {
+			return 0;
+		}
+
+		return $this->statusDetails->numerator / $this->statusDetails->denominator;
+	}
+
+
+	/**
+	 * @param callable $fn
+	 * @return void
+	 */
+	public function onComplete(callable $fn): void {
+		$wrapper = function () use ($fn) {
+			return call_user_func($fn, $this);
+		};
+
+		$this->statusDetails->addCallback('complete', $wrapper);
+	}
 }

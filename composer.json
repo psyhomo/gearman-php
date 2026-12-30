@@ -1,7 +1,7 @@
 {
   "name": "psyhomo/gearman-php",
   "type": "library",
-  "description": "A PHP implementation of the Gearman protocol.",
+  "description": "A PHP implementation of the Gearman protocol. Fork of kicken/gearman-php",
   "license": "MIT",
   "authors": [
     {
@@ -15,5 +15,8 @@
   },
   "require": {
     "php": ">=8.3.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": ">=9.0.0"
   }
 }

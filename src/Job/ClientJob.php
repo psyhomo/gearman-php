@@ -1,17 +1,14 @@
 <?php
 /**
  * Copyright (c) 2015 Keith
- *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,116 +16,208 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
  */
 
 namespace Psyhomo\Gearman\Job;
 
 /**
  * Provides information regarding a job to a client.
- *
  * @package Psyhomo\Gearman\Job
  */
 class ClientJob {
-    private $jobDetails;
 
-    public function __construct(JobDetails $jobDetails){
-        $this->jobDetails = $jobDetails;
-    }
+	/** @var JobDetails */
+	private JobDetails $jobDetails;
 
-    public function getJobHandle(){
-        return $this->jobDetails->jobHandle;
-    }
 
-    public function getUniqueId(){
-        return $this->jobDetails->unique;
-    }
+	/**
+	 * @param JobDetails $jobDetails
+	 */
+	public function __construct(JobDetails $jobDetails) {
+		$this->jobDetails = $jobDetails;
+	}
 
-    public function getFunction(){
-        return $this->jobDetails->function;
-    }
 
-    public function isBackgroundJob(){
-        return $this->jobDetails->background;
-    }
+	/**
+	 * @return string
+	 */
+	public function getJobHandle(): string {
+		return $this->jobDetails->jobHandle;
+	}
 
-    public function isFinished(){
-        return $this->jobDetails->finished;
-    }
 
-    public function getPriority(){
-        return $this->jobDetails->priority;
-    }
+	/**
+	 * @return string|null
+	 */
+	public function getUniqueId(): ?string {
+		return $this->jobDetails->unique;
+	}
 
-    public function getWorkload(){
-        return $this->jobDetails->workload;
-    }
 
-    public function getNumerator(){
-        return $this->jobDetails->numerator;
-    }
+	/**
+	 * @return string
+	 */
+	public function getFunction(): string {
+		return $this->jobDetails->function;
+	}
 
-    public function getDenominator(){
-        return $this->jobDetails->denominator;
-    }
 
-    public function getProgressPercentage(){
-        return $this->jobDetails->numerator / $this->jobDetails->denominator;
-    }
+	/**
+	 * @return bool
+	 */
+	public function isBackgroundJob(): bool {
+		return $this->jobDetails->background;
+	}
 
-    public function getResult(){
-        return $this->jobDetails->result;
-    }
 
-    public function getData(){
-        return $this->jobDetails->data;
-    }
+	/**
+	 * @return bool
+	 */
+	public function isFinished(): bool {
+		return $this->jobDetails->finished;
+	}
 
-    public function wait(){
-        $this->jobDetails->client->wait($this);
-    }
 
-    public function onStatus(callable $fn){
-        $this->addCallback('status', $fn);
+	/**
+	 * @return EnumJobPriority
+	 */
+	public function getPriority(): EnumJobPriority {
+		return $this->jobDetails->priority;
+	}
 
-        return $this;
-    }
 
-    public function onData(callable $fn){
-        $this->addCallback('data', $fn);
+	/**
+	 * @return string
+	 */
+	public function getWorkload(): string {
+		return $this->jobDetails->workload;
+	}
 
-        return $this;
-    }
 
-    public function onWarning(callable $fn){
-        $this->addCallback('warning', $fn);
+	/**
+	 * @return int
+	 */
+	public function getNumerator(): int {
+		return $this->jobDetails->numerator;
+	}
 
-        return $this;
-    }
 
-    public function onComplete(callable $fn){
-        $this->addCallback('complete', $fn);
+	/**
+	 * @return int
+	 */
+	public function getDenominator(): int {
+		return $this->jobDetails->denominator;
+	}
 
-        return $this;
-    }
 
-    public function onFail(callable $fn){
-        $this->addCallback('fail', $fn);
+	/**
+	 * @return float|int
+	 */
+	public function getProgressPercentage(): float|int {
+		return $this->jobDetails->numerator / $this->jobDetails->denominator;
+	}
 
-        return $this;
-    }
 
-    public function onException(callable $fn){
-        $this->addCallback('exception', $fn);
+	/**
+	 * @return string
+	 */
+	public function getResult(): string {
+		return $this->jobDetails->result;
+	}
 
-        return $this;
-    }
 
-    private function addCallback($type, $fn){
-        $wrapper = function () use ($fn){
-            return call_user_func($fn, $this);
-        };
+	/**
+	 * @return string
+	 */
+	public function getData(): string {
+		return $this->jobDetails->data;
+	}
 
-        $this->jobDetails->addCallback($type, $wrapper);
-    }
+
+	/**
+	 * @author Psyhomo aka E.V.Ryabinin, created 30.12.2026
+	 */
+	public function wait(): void {
+		$this->jobDetails->client->wait($this);
+	}
+
+
+	/**
+	 * @param callable $fn
+	 * @return $this
+	 */
+	public function onStatus(callable $fn): static {
+		$this->addCallback('status', $fn);
+
+		return $this;
+	}
+
+
+	/**
+	 * @param callable $fn
+	 * @return $this
+	 */
+	public function onData(callable $fn): static {
+		$this->addCallback('data', $fn);
+
+		return $this;
+	}
+
+
+	/**
+	 * @param callable $fn
+	 * @return $this
+	 */
+	public function onWarning(callable $fn): static {
+		$this->addCallback('warning', $fn);
+
+		return $this;
+	}
+
+
+	/**
+	 * @param callable $fn
+	 * @return $this
+	 */
+	public function onComplete(callable $fn): static {
+		$this->addCallback('complete', $fn);
+
+		return $this;
+	}
+
+
+	/**
+	 * @param callable $fn
+	 * @return $this
+	 */
+	public function onFail(callable $fn): static {
+		$this->addCallback('fail', $fn);
+
+		return $this;
+	}
+
+
+	/**
+	 * @param callable $fn
+	 * @return $this
+	 */
+	public function onException(callable $fn): static {
+		$this->addCallback('exception', $fn);
+
+		return $this;
+	}
+
+
+	/**
+	 * @param $type
+	 * @param $fn
+	 * @return void
+	 */
+	private function addCallback($type, $fn): void {
+		$wrapper = function () use ($fn) {
+			return call_user_func($fn, $this);
+		};
+
+		$this->jobDetails->addCallback($type, $wrapper);
+	}
 }
