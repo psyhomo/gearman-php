@@ -22,12 +22,12 @@
  *
  */
 
-namespace Kicken\Gearman\Job;
+namespace Psyhomo\Gearman\Job;
 
 /**
  * Provides information regarding a job to a client.
  *
- * @package Kicken\Gearman\Job
+ * @package Psyhomo\Gearman\Job
  */
 class ClientJob {
     private $jobDetails;

@@ -22,22 +22,22 @@
  *
  */
 
-namespace Kicken\Gearman;
+namespace Psyhomo\Gearman;
 
 
-use Kicken\Gearman\Exception\LostConnectionException;
-use Kicken\Gearman\Exception\NoRegisteredFunctionException;
-use Kicken\Gearman\Job\JobDetails;
-use Kicken\Gearman\Job\WorkerJob;
-use Kicken\Gearman\Protocol\Connection;
-use Kicken\Gearman\Protocol\Packet;
-use Kicken\Gearman\Protocol\PacketMagic;
-use Kicken\Gearman\Protocol\PacketType;
+use Psyhomo\Gearman\Exception\LostConnectionException;
+use Psyhomo\Gearman\Exception\NoRegisteredFunctionException;
+use Psyhomo\Gearman\Job\JobDetails;
+use Psyhomo\Gearman\Job\WorkerJob;
+use Psyhomo\Gearman\Protocol\Connection;
+use Psyhomo\Gearman\Protocol\Packet;
+use Psyhomo\Gearman\Protocol\PacketMagic;
+use Psyhomo\Gearman\Protocol\PacketType;
 
 /**
  * A class for registering functions with and waiting for work from a Gearman server.
  *
- * @package Kicken\Gearman
+ * @package Psyhomo\Gearman
  */
 class Worker {
     /**

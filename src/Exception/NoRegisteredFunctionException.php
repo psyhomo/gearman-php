@@ -22,7 +22,7 @@
  *
  */
 
-namespace Kicken\Gearman\Exception;
+namespace Psyhomo\Gearman\Exception;
 
 class NoRegisteredFunctionException extends \RuntimeException {
     public function __construct(){

@@ -22,16 +22,16 @@
  *
  */
 
-namespace Kicken\Gearman\Job;
+namespace Psyhomo\Gearman\Job;
 
-use Kicken\Gearman\Protocol\Packet;
-use Kicken\Gearman\Protocol\PacketMagic;
-use Kicken\Gearman\Protocol\PacketType;
+use Psyhomo\Gearman\Protocol\Packet;
+use Psyhomo\Gearman\Protocol\PacketMagic;
+use Psyhomo\Gearman\Protocol\PacketType;
 
 /**
  * Provides information regarding a job to worker functions.
  *
- * @package Kicken\Gearman\Job
+ * @package Psyhomo\Gearman\Job
  */
 class WorkerJob {
     private $jobDetails;

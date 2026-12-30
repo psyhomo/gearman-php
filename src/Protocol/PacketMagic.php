@@ -22,7 +22,7 @@
  *
  */
 
-namespace Kicken\Gearman\Protocol;
+namespace Psyhomo\Gearman\Protocol;
 
 
 final class PacketMagic {

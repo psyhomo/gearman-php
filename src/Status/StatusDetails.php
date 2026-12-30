@@ -22,15 +22,15 @@
  *
  */
 
-namespace Kicken\Gearman\Status;
+namespace Psyhomo\Gearman\Status;
 
 
-use Kicken\Gearman\Client;
+use Psyhomo\Gearman\Client;
 
 /**
  * Used to share data between a returned JobStatus object and the gearman client object.
  *
- * @package Kicken\Gearman\Status
+ * @package Psyhomo\Gearman\Status
  */
 class StatusDetails {
     public $resultReceived = false;

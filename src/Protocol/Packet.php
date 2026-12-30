@@ -22,15 +22,15 @@
  *
  */
 
-namespace Kicken\Gearman\Protocol;
+namespace Psyhomo\Gearman\Protocol;
 
 
-use Kicken\Gearman\Exception\UnexpectedPacketException;
+use Psyhomo\Gearman\Exception\UnexpectedPacketException;
 
 /**
  * Represents a packet of data received from or sent to the gearman server.
  *
- * @package Kicken\Gearman\Protocol
+ * @package Psyhomo\Gearman\Protocol
  */
 class Packet {
     private $magic;

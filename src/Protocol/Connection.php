@@ -22,18 +22,18 @@
  *
  */
 
-namespace Kicken\Gearman\Protocol;
+namespace Psyhomo\Gearman\Protocol;
 
-use Kicken\Gearman\Exception\CouldNotConnectException;
-use Kicken\Gearman\Exception\EmptyServerListException;
-use Kicken\Gearman\Exception\LostConnectionException;
-use Kicken\Gearman\Exception\NotConnectedException;
-use Kicken\Gearman\Exception\TimeoutException;
+use Psyhomo\Gearman\Exception\CouldNotConnectException;
+use Psyhomo\Gearman\Exception\EmptyServerListException;
+use Psyhomo\Gearman\Exception\LostConnectionException;
+use Psyhomo\Gearman\Exception\NotConnectedException;
+use Psyhomo\Gearman\Exception\TimeoutException;
 
 /**
  * A connection to one of several possible Gearman servers.
  *
- * @package Kicken\Gearman\Protocol
+ * @package Psyhomo\Gearman\Protocol
  */
 class Connection {
     /**
@@ -211,7 +211,6 @@ class Connection {
     }
 
     private function pushErrorHandler(){
-        /** @noinspection PhpUnusedLocalVariableInspection */
         $previousErrorHandler = set_error_handler(function($errno, $errstr) use (&$previousErrorHandler){
             if (preg_match('/errno=\d+/', $errstr, $matches)){
                 return true;

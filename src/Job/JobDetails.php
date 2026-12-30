@@ -22,16 +22,16 @@
  *
  */
 
-namespace Kicken\Gearman\Job;
+namespace Psyhomo\Gearman\Job;
 
 
-use Kicken\Gearman\Client;
-use Kicken\Gearman\Protocol\Connection;
+use Psyhomo\Gearman\Client;
+use Psyhomo\Gearman\Protocol\Connection;
 
 /**
  * Used to share data between the Client and ClientJob classes.
  *
- * @package Kicken\Gearman\Job
+ * @package Psyhomo\Gearman\Job
  */
 class JobDetails {
     public $jobHandle;

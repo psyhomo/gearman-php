@@ -22,7 +22,7 @@
  *
  */
 
-namespace Kicken\Gearman\Status;
+namespace Psyhomo\Gearman\Status;
 
 /**
  * Provides access to status information regarding a job.

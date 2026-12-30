@@ -21,9 +21,9 @@ Creating workers involves registering different callback functions with an insta
 
     <?php
     
-    $worker = new \Kicken\Gearman\Worker('127.0.0.1:4730');
+    $worker = new \Psyhomo\Gearman\Worker('127.0.0.1:4730');
     $worker
-        ->registerFunction('rot13', function(\Kicken\Gearman\Job\WorkerJob $job){
+        ->registerFunction('rot13', function(\Psyhomo\Gearman\Job\WorkerJob $job){
             $workload = $job->getWorkload();
             echo "Running rot13 task with workload {$workload}\n";
     
@@ -37,7 +37,7 @@ Creating workers involves registering different callback functions with an insta
 Jobs can be submitted to the workers using the Client class and either the submitJob or submitBackgroundJob functions.  For example:
 
     
-    $client = new \Kicken\Gearman\Client('127.0.0.1:4730');
+    $client = new \Psyhomo\Gearman\Client('127.0.0.1:4730');
     $job = $client->submitBackgroundJob('rot13', 'Foobar');
     echo $job;
 
@@ -47,7 +47,7 @@ A non-background job is able to provide a result or other data back to the clien
 
 There are two ways of getting information regarding a non-background job.  First, the client can wait for it to complete, then access the information from the job object.  
 
-    $client = new \Kicken\Gearman\Client('127.0.0.1:4730');
+    $client = new \Psyhomo\Gearman\Client('127.0.0.1:4730');
     $job = $client->submitJob('rot13', 'Foobar');
     $client->wait();
     
@@ -56,11 +56,11 @@ There are two ways of getting information regarding a non-background job.  First
 
 Second, the client can register different callbacks which will be executed as information becomes available.
 
-    $client = new \Kicken\Gearman\Client('127.0.0.1:4730');
+    $client = new \Psyhomo\Gearman\Client('127.0.0.1:4730');
     $job = $client->submitJob('rot13', 'Foobar');
-    $job->onStatus(function(\Kicken\Gearman\Job\ClientJob $job){
+    $job->onStatus(function(\Psyhomo\Gearman\Job\ClientJob $job){
         echo $job->getProgressPercentage()."% complete\n";
-    })->onComplete(function(\Kicken\Gearman\Job\ClientJob $job){
+    })->onComplete(function(\Psyhomo\Gearman\Job\ClientJob $job){
         echo $job->getResult();
     });
     $client->wait();
@@ -69,7 +69,7 @@ Second, the client can register different callbacks which will be executed as in
 
 If you save the handle to a background job, you can check it's status using the getJobStatus function to determine when it is complete, and how far along it is (if the worker provides progress information).
 
-    $client = new \Kicken\Gearman\Client('127.0.0.1:4740');
+    $client = new \Psyhomo\Gearman\Client('127.0.0.1:4740');
     $status = $client->getJobStatus($jobHandle); //previously saved $jobHandle
     $client->wait();
     

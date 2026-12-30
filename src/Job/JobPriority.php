@@ -22,12 +22,12 @@
  *
  */
 
-namespace Kicken\Gearman\Job;
+namespace Psyhomo\Gearman\Job;
 
 /**
  * Provide job priority constants
  *
- * @package Kicken\Gearman\Job
+ * @package Psyhomo\Gearman\Job
  */
 final class JobPriority {
     const LOW = 0;

@@ -22,23 +22,23 @@
  *
  */
 
-namespace Kicken\Gearman;
+namespace Psyhomo\Gearman;
 
-use Kicken\Gearman\Exception\ErrorException;
-use Kicken\Gearman\Job\ClientJob;
-use Kicken\Gearman\Job\JobDetails;
-use Kicken\Gearman\Job\JobPriority;
-use Kicken\Gearman\Protocol\Connection;
-use Kicken\Gearman\Protocol\Packet;
-use Kicken\Gearman\Protocol\PacketMagic;
-use Kicken\Gearman\Protocol\PacketType;
-use Kicken\Gearman\Status\JobStatus;
-use Kicken\Gearman\Status\StatusDetails;
+use Psyhomo\Gearman\Exception\ErrorException;
+use Psyhomo\Gearman\Job\ClientJob;
+use Psyhomo\Gearman\Job\JobDetails;
+use Psyhomo\Gearman\Job\JobPriority;
+use Psyhomo\Gearman\Protocol\Connection;
+use Psyhomo\Gearman\Protocol\Packet;
+use Psyhomo\Gearman\Protocol\PacketMagic;
+use Psyhomo\Gearman\Protocol\PacketType;
+use Psyhomo\Gearman\Status\JobStatus;
+use Psyhomo\Gearman\Status\StatusDetails;
 
 /**
  * A class for submitting jobs to a Gearman server.
  *
- * @package Kicken\Gearman
+ * @package Psyhomo\Gearman
  */
 class Client {
     /**

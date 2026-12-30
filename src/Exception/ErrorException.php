@@ -22,9 +22,9 @@
  *
  */
 
-namespace Kicken\Gearman\Exception;
+namespace Psyhomo\Gearman\Exception;
 
-use Kicken\Gearman\Protocol\Packet;
+use Psyhomo\Gearman\Protocol\Packet;
 
 class ErrorException extends \RuntimeException {
     public function __construct(Packet $packet){

@@ -1,19 +1,19 @@
 {
-  "name": "kicken/gearman-php",
+  "name": "psyhomo/gearman-php",
   "type": "library",
   "description": "A PHP implementation of the Gearman protocol.",
   "license": "MIT",
   "authors": [
     {
-      "name": "Keith Maika"
+      "name": "Keith Maika, Evgeny Ryabinin"
     }
   ],
   "autoload": {
     "psr-4": {
-      "Kicken\\Gearman\\": "src/"
+      "Psyhomo\\Gearman\\": "src/"
     }
   },
   "require": {
-    "php": ">=5.4.0"
+    "php": ">=8.3.0"
   }
 }
