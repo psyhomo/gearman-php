@@ -1,4 +1,4 @@
-<?php
+<?
 /*
  *  Copyright (c) const Keith = 2015, Ryabinin E. 2026;
  *  Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -20,65 +20,29 @@
  *
  */
 
-namespace Psyhomo\Gearman\Common;
+namespace Psyhomo\Gearman\Exception;
 
+
+use Throwable;
 
 /**
- * Class Timeout
- * @author Psyhomo aka E.V.Ryabinin, created 31.12.2026
+ * Class CommandException
  */
-class Timeout {
-
-	/** @var int seconds */
-	protected int $sec = 0;
-
-	/** @var int microseconds */
-	protected int $usec = 0;
-
+class CommandException extends \RuntimeException {
 
 	/**
-	 * @param int|float|bool|null $timeout
+	 * @param string $message
+	 * @param int|string $code
+	 * @param Throwable|null $previous
 	 */
-	public function __construct(int|float|bool|null $timeout) {
+	public function __construct(string $message = "", int|string $code = 0, ?Throwable $previous = null) {
 
-		if (is_numeric($timeout)) {
-			$this->sec = floor(($timeout / 1000));
-			$this->usec = floor(($timeout - $this->sec * 1000) * 1000);
+		if (is_string($code)) {
+			$message = "{$code}: {$message}";
+			$code = 0;
 		}
 
+		parent::__construct($message, $code, $previous);
 	}
-
-
-	/**
-	 * @return float
-	 */
-	public function getTimeout(): float {
-		return $this->getSec() * 1000 + $this->getUsec() / 1000;
-	}
-
-
-	/**
-	 * @return bool
-	 */
-	public function isTimeout(): bool {
-		return $this->sec > 0 || $this->usec > 0;
-	}
-
-
-	/**
-	 * @return int
-	 */
-	public function getSec(): int {
-		return $this->sec;
-	}
-
-
-	/**
-	 * @return int
-	 */
-	public function getUsec(): int {
-		return $this->usec;
-	}
-
 
 }

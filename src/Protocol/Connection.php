@@ -22,7 +22,7 @@
 
 namespace Psyhomo\Gearman\Protocol;
 
-use Psyhomo\Gearman\Common\Timeout;
+use Psyhomo\Gearman\Exception\CommandException;
 use Psyhomo\Gearman\Exception\CouldNotConnectException;
 use Psyhomo\Gearman\Exception\EmptyServerListException;
 use Psyhomo\Gearman\Exception\LostConnectionException;
@@ -57,13 +57,16 @@ class Connection {
 	 * Attempts to connect to each server in the list until one connects successfully.
 	 * @param bool|int $timeout
 	 */
-	public function connect(bool|int $timeout = false): void {
+	public function connect(bool|int|Timeout $timeout = false): void {
+
 		if (empty($this->serverList)) {
 			throw new EmptyServerListException;
 		}
 
+		$timeout = $timeout instanceof Timeout ? $timeout : new Timeout($timeout);
+
 		foreach ($this->serverList as $uri) {
-			$stream = $this->tryServer($uri, $timeout);
+			$stream = $this->tryServer($uri, $timeout->getMilliseconds());
 			if ($stream) {
 				$this->stream = $stream;
 				break;
@@ -77,15 +80,73 @@ class Connection {
 
 
 	/**
-	 * Read a single packet from the gearman server.
-	 * Blocks if no packet is available
-	 * @param bool|int $timeout
-	 * @return Packet
+	 * @param TextCommand $command
+	 * @param false|float $timeout
+	 * @return array
 	 */
-	public function readPacket(bool|int $timeout = false): Packet {
+	public function readCommand(TextCommand $command, false|float|Timeout $timeout = false): array {
+
 		if (!$this->stream) {
 			$this->connect($timeout);
 		}
+
+		$timeout = $timeout instanceof Timeout ? $timeout : new Timeout($timeout);
+		$timeout->startTimeout();
+		$Result = [];
+
+		if ($timeout->isTimer()) {
+			stream_set_timeout($this->stream, $timeout->getSec(), $timeout->getUsec());
+		}
+
+		$this->pushErrorHandler();
+
+		while (true) {
+
+			$data = fgets($this->stream, 4096);
+			$data = trim($data);
+
+			$timeout->calcRemaining();
+
+			if ($timeout->isTimer()) {
+				stream_set_timeout($this->stream, $timeout->getSec(), $timeout->getUsec());
+			}
+
+			if (str_starts_with($data, 'ERR')) {
+				[, $code, $msg] = explode(' ', $data);
+				throw new CommandException($msg, urldecode($code));
+			}
+
+			if ($data === $command->getCommand()->endOutput()) {
+				break;
+			}
+
+			if (feof($this->stream)) {
+				throw new LostConnectionException;
+			} elseif ($timeout->isTimeout()) {
+				throw new TimeoutException;
+			}
+
+			$Result[] = $data;
+		}
+
+		$this->popErrorHandler();
+
+		return $Result;
+	}
+
+
+	/**
+	 * Read a single packet from the gearman server.
+	 * Blocks if no packet is available
+	 * @param float|Timeout|null $timeout
+	 * @return Packet
+	 */
+	public function readPacket(null|float|Timeout $timeout = null): Packet {
+		if (!$this->stream) {
+			$this->connect($timeout);
+		}
+
+		$timeout = $timeout instanceof Timeout ? $timeout : new Timeout($timeout);
 
 		$header = $this->read(12, $timeout);
 
@@ -101,15 +162,19 @@ class Connection {
 	/**
 	 * Send a single packet to the gearman server.
 	 * Blocks until the packet has been sent.
-	 * @param Packet $packet
-	 * @param bool|int $timeout
+	 * @param Packet|TextCommand $packet
+	 * @param float|Timeout|null $timeout
+	 * @return void
 	 */
-	public function writePacket(Packet $packet, bool|float $timeout = false): void {
+	public function writePacket(Packet|TextCommand $packet, null|float|Timeout $timeout = null): void {
+
 		if (!$this->stream) {
 			$this->connect($timeout);
 		}
 
-		$this->write((string)$packet, new Timeout($timeout));
+		$timeout = $timeout instanceof Timeout ? $timeout : new Timeout($timeout);
+
+		$this->write((string)$packet, $timeout);
 	}
 
 
@@ -122,27 +187,33 @@ class Connection {
 			throw new NotConnectedException;
 		}
 
-		if ($timeout->isTimeout()) {
+		if ($timeout->isTimer()) {
 			stream_set_timeout($this->stream, $timeout->getSec(), $timeout->getUsec());
 		}
 
-		$start = (int)(microtime(true) * 1000);
+		$timeout->startTimeout();
 		$remaining = strlen($data);
+
 		do {
+
 			$this->pushErrorHandler();
 			$written = fwrite($this->stream, $data);
 			$this->popErrorHandler();
-			$end = (int)(microtime(true) * 1000);
+			$timeout->calcRemaining();
+
 			if ($written === 0) {
-				if ($timeout->isTimeout() && $end - $start >= $timeout->getTimeout()) {
+
+				if ($timeout->isTimeout()) {
 					throw new TimeoutException;
 				} else {
 					throw new LostConnectionException;
 				}
+
 			} else {
 				$remaining -= $written;
 				$data = substr($data, $written);
 			}
+
 		} while ($remaining > 0);
 
 		fflush($this->stream);
@@ -151,28 +222,30 @@ class Connection {
 
 	/**
 	 * @param int $length
-	 * @param bool|int $timeout
+	 * @param Timeout $timeout
 	 * @return string
 	 */
-	private function read(int $length, bool|int $timeout = false): string {
+	private function read(int $length, Timeout $timeout): string {
 		if (!$this->stream || feof($this->stream)) {
 			throw new NotConnectedException;
 		}
 
-		$start = (int)(microtime(true) * 1000);
+		$timeout->startTimeout();
+
 		$data = '';
 		$dataLength = 0;
-		$timeUsed = 0;
+
 		do {
-			if ($timeout !== false) {
-				$timeRemaining = $timeout - $timeUsed;
-				$sec = (int)($timeRemaining / 1000);
-				$usec = ($timeRemaining % 1000) * 1000;
-				stream_set_timeout($this->stream, $sec, $usec);
+
+			$timeout->calcRemaining();
+
+			if ($timeout->isTimer()) {
+				stream_set_timeout($this->stream, $timeout->getSec(), $timeout->getUsec());
 			}
 
 			$amountToRead = $length - strlen($data);
 			$readResult = fread($this->stream, $amountToRead);
+
 			if (is_string($readResult)) {
 				$data .= $readResult;
 				$dataLength = strlen($data);
@@ -180,11 +253,10 @@ class Connection {
 
 			$end = (int)(microtime(true) * 1000);
 			if ($dataLength !== $length) {
-				$timeUsed += $end - $start;
 
 				if (feof($this->stream)) {
 					throw new LostConnectionException;
-				} else if ($timeout !== false && $timeUsed >= $timeout) {
+				} else if ($timeout->isTimeout()) {
 					throw new TimeoutException;
 				}
 			}

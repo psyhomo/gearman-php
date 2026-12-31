@@ -25,7 +25,6 @@ namespace Psyhomo\Gearman\Enums;
 
 /**
  * Class EnumPacketMagic
- * @author Psyhomo aka E.V.Ryabinin, created 30.12.2026
  */
 enum EnumPacketMagic: string {
 

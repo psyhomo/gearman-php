@@ -76,6 +76,32 @@ If you save the handle to a background job, you can check it's status using the 
     var_dump($status->isKnown(), $status->isRunning(), $status->getNumerator(), $status->getDenominator());
 
 
+### Checking a jobs
+
+Up-to-date information on job currently being performed
+
+    $client = new \Psyhomo\Gearman\Client('127.0.0.1:4740');    
+    $queues = $client->getQueues(timeout: 1000);
+
+    $Result = array_map(function(FunctionStatus $object) {
+        return [$object->getJobName(), $object->getInQueue(), $object->getJobsRunning(), $object->getCapableWorkers()];
+    }, $queues);
+
+    var_dump($Result); 
+
+### Checking a workers
+
+Up-to-date information on workers
+
+    $client = new \Psyhomo\Gearman\Client('127.0.0.1:4740');   
+    $workers = $client->getWorkers(timeout: 1000);
+    
+    $Result = array_map(function(WorkerStatus $object) {
+        return [$object->getDescriptor(), $object->getIp(), $object->getId(), implode(' ', $object->getAbilities())];
+    }, $workers);
+    
+    var_dump($Result);
+
 ## Timeouts
 
 Both clients and workers have a configurable timeout setting.  The timeout value only controls network communications and how long the client or worker will wait for data from the server.  By default there is no timeout so clients and workers will wait as long as necessary for the network.

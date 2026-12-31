@@ -25,7 +25,6 @@ namespace Psyhomo\Gearman\Enums;
 
 /**
  * Class EnumCallback
- * @author Psyhomo aka E.V.Ryabinin, created 31.12.2026
  */
 enum EnumCallback {
 

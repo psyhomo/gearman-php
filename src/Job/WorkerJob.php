@@ -39,15 +39,15 @@ class WorkerJob {
 	/** @var bool */
 	private bool $resultSent = false;
 
-	/** @var bool|int */
-	private bool $timeout = false;
+	/** @var null|float */
+	private ?float $timeout = null;
 
 
 	/**
 	 * @param JobDetails $details
-	 * @param bool|int $timeout
+	 * @param float|null $timeout
 	 */
-	public function __construct(JobDetails $details, bool|int $timeout = false) {
+	public function __construct(JobDetails $details, null|float $timeout = null) {
 		$this->jobDetails = $details;
 		$this->setTimeout($timeout);
 	}
@@ -163,19 +163,19 @@ class WorkerJob {
 
 	/**
 	 * Configure a timeout when waiting for foreground job results.
-	 * @param int|bool $timeout Timeout in milliseconds or false for no timeout
+	 * @param true|float|int $timeout Timeout in milliseconds or false for no timeout
+	 * @return void
 	 */
-	public function setTimeout(bool|int $timeout): void {
+	public function setTimeout(true|float|int $timeout): void {
 		if ($timeout === true) {
 			$timeout = ini_get('default_socket_timeout');
 		} else if ($timeout === -1) {
-			$timeout = false;
+			$timeout = null;
 		}
 
 		if ($timeout < 0) {
 			throw new InvalidArgumentException('Timeout must be a positive integer or false.');
 		}
-
 
 		$this->timeout = $timeout;
 	}

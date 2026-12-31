@@ -24,6 +24,7 @@ namespace Psyhomo\Gearman;
 
 use InvalidArgumentException;
 use Psyhomo\Gearman\Enums\EnumCallback;
+use Psyhomo\Gearman\Enums\EnumCommand;
 use Psyhomo\Gearman\Enums\EnumJobPriority;
 use Psyhomo\Gearman\Enums\EnumPacketMagic;
 use Psyhomo\Gearman\Enums\EnumPacketType;
@@ -31,7 +32,11 @@ use Psyhomo\Gearman\Exception\ErrorException;
 use Psyhomo\Gearman\Job\ClientJob;
 use Psyhomo\Gearman\Job\JobDetails;
 use Psyhomo\Gearman\Protocol\Connection;
+use Psyhomo\Gearman\Protocol\FunctionStatus;
 use Psyhomo\Gearman\Protocol\Packet;
+use Psyhomo\Gearman\Protocol\TextCommand;
+use Psyhomo\Gearman\Protocol\Timeout;
+use Psyhomo\Gearman\Protocol\WorkerStatus;
 use Psyhomo\Gearman\Status\JobStatus;
 use Psyhomo\Gearman\Status\StatusDetails;
 
@@ -53,8 +58,8 @@ class Client {
 	/** @var StatusDetails[] */
 	private array $statusList = [];
 
-	/** @var int|bool */
-	private int|bool $timeout = false;
+	/** @var int|float|null */
+	private int|float|null $timeout = null;
 
 
 	/**
@@ -115,6 +120,7 @@ class Client {
 
 		$jobDetails = $this->createJobDetails($function, $workload, $unique, $priority);
 		$job = new ClientJob($jobDetails);
+
 		$packetType = $this->getSubmitJobType($priority, $background);
 		$arguments = [$jobDetails->function, $jobDetails->unique, $jobDetails->workload];
 
@@ -122,6 +128,7 @@ class Client {
 
 		$packet = new Packet(EnumPacketMagic::REQ, $packetType, $arguments);
 		$this->connection->writePacket($packet);
+
 		while ($this->newJobDetails->jobHandle === null) {
 			$this->packetIteration();
 		}
@@ -131,6 +138,49 @@ class Client {
 		return $job;
 	}
 
+
+	/**
+	 * @param float|Timeout|null $timeout
+	 * @return array
+	 */
+	public function getWorkers(null|float|Timeout $timeout = null): array {
+
+		$timeout = $timeout instanceof Timeout ? $timeout : new Timeout($timeout);
+		$command = new TextCommand(EnumCommand::Workers);
+
+		$this->connection->writePacket($command, $timeout);
+
+		$dataArray = $this->connection->readCommand($command, $timeout);
+		$Result = [];
+
+		foreach ($dataArray as $rowData) {
+			$Result[] = new WorkerStatus($rowData);
+		}
+
+		return $Result;
+	}
+
+
+	/**
+	 * @param float|Timeout|null $timeout
+	 * @return FunctionStatus[]
+	 */
+	public function getQueues(null|float|Timeout $timeout = null): array {
+
+		$timeout = $timeout instanceof Timeout ? $timeout : new Timeout($timeout);
+		$command = new TextCommand(EnumCommand::Status);
+
+		$this->connection->writePacket($command, $timeout);
+
+		$dataArray = $this->connection->readCommand($command, $timeout);
+		$Result = [];
+
+		foreach ($dataArray as $rowData) {
+			$Result[] = new FunctionStatus($rowData);
+		}
+
+		return $Result;
+	}
 
 	/**
 	 * Submit a job status request to determine the status of a background job.
@@ -168,7 +218,8 @@ class Client {
 	 * @param bool|int $timeout Timeout in milliseconds or false for no timeout
 	 * @return void
 	 */
-	public function setTimeout(bool|int $timeout): void {
+	public function setTimeout(true|float|int $timeout): void {
+
 		if ($timeout === true) {
 			$timeout = ini_get('default_socket_timeout');
 		} else if ($timeout === -1) {
@@ -178,7 +229,6 @@ class Client {
 		if ($timeout < 0) {
 			throw new InvalidArgumentException('Timeout must be a positive integer or false.');
 		}
-
 
 		$this->timeout = $timeout;
 	}

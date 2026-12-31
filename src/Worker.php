@@ -77,10 +77,10 @@ class Worker {
 	 * Register a function with the server.
 	 * @param string $name The name of the function.
 	 * @param callable $callback A callback to be executed when a job is received.
-	 * @param float|int|null $timeout A time limit on how the server should wait for a response.
+	 * @param float|null $timeout A time limit on how the server should wait for a response.
 	 * @return $this
 	 */
-	public function registerFunction(string $name, callable $callback, float|int|null $timeout = null): static {
+	public function registerFunction(string $name, callable $callback, float|null $timeout = null): static {
 		$this->workerList[ $name ] = $callback;
 
 		if ($timeout === null) {
