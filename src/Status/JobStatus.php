@@ -22,6 +22,8 @@
 
 namespace Psyhomo\Gearman\Status;
 
+use Psyhomo\Gearman\Enums\EnumCallback;
+
 /**
  * Provides access to status information regarding a job.
  * @param StatusDetails $details
@@ -109,6 +111,6 @@ class JobStatus {
 			return call_user_func($fn, $this);
 		};
 
-		$this->statusDetails->addCallback('complete', $wrapper);
+		$this->statusDetails->addCallback(EnumCallback::Complete, $wrapper);
 	}
 }

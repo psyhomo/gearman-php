@@ -22,6 +22,8 @@ namespace Psyhomo\Gearman\Job;
 
 
 use Psyhomo\Gearman\Client;
+use Psyhomo\Gearman\Enums\EnumCallback;
+use Psyhomo\Gearman\Enums\EnumJobPriority;
 use Psyhomo\Gearman\Protocol\Connection;
 
 /**
@@ -88,20 +90,20 @@ class JobDetails {
 
 
 	/**
-	 * @param string $type
+	 * @param EnumCallback $type
 	 * @param callable $fn
 	 */
-	public function addCallback(string $type, callable $fn): void {
-		$this->callbacks[ $type ][] = $fn;
+	public function addCallback(EnumCallback $type, callable $fn): void {
+		$this->callbacks[ $type->name ][] = $fn;
 	}
 
 
 	/**
-	 * @param string $type
+	 * @param EnumCallback $type
 	 */
-	public function triggerCallback(string $type): void {
-		if (isset($this->callbacks[ $type ])) {
-			foreach ($this->callbacks[ $type ] as $fn) {
+	public function triggerCallback(EnumCallback $type): void {
+		if (isset($this->callbacks[ $type->name ])) {
+			foreach ($this->callbacks[ $type->name ] as $fn) {
 				call_user_func($fn);
 			}
 		}

@@ -23,13 +23,14 @@
 namespace Psyhomo\Gearman;
 
 use InvalidArgumentException;
+use Psyhomo\Gearman\Enums\EnumCallback;
+use Psyhomo\Gearman\Enums\EnumJobPriority;
+use Psyhomo\Gearman\Enums\EnumPacketMagic;
+use Psyhomo\Gearman\Enums\EnumPacketType;
 use Psyhomo\Gearman\Exception\ErrorException;
 use Psyhomo\Gearman\Job\ClientJob;
-use Psyhomo\Gearman\Job\EnumJobPriority;
 use Psyhomo\Gearman\Job\JobDetails;
 use Psyhomo\Gearman\Protocol\Connection;
-use Psyhomo\Gearman\Protocol\EnumPacketMagic;
-use Psyhomo\Gearman\Protocol\EnumPacketType;
 use Psyhomo\Gearman\Protocol\Packet;
 use Psyhomo\Gearman\Status\JobStatus;
 use Psyhomo\Gearman\Status\StatusDetails;
@@ -284,29 +285,29 @@ class Client {
 				case EnumPacketType::WORK_STATUS:
 					$job->numerator = (int)$packet->getArgument(1);
 					$job->denominator = (int)$packet->getArgument(2);
-					$job->triggerCallback('status');
+					$job->triggerCallback(EnumCallback::Status);
 					break;
 				case EnumPacketType::WORK_WARNING:
 					$job->data = $packet->getArgument(1);
-					$job->triggerCallback('warning');
+					$job->triggerCallback(EnumCallback::Warning);
 					break;
 				case EnumPacketType::WORK_COMPLETE:
 				case EnumPacketType::WORK_EXCEPTION:
 					$job->data = $packet->getArgument(1);
 					$job->result = $job->result . $job->data;
 					$job->finished = true;
-					$job->triggerCallback($packetType == EnumPacketType::WORK_COMPLETE ? 'complete' : 'warning');
+					$job->triggerCallback($packetType == EnumPacketType::WORK_COMPLETE ? EnumCallback::Complete : EnumCallback::Warning);
 					unset($this->jobList[ $handle ]);
 					break;
 				case EnumPacketType::WORK_FAIL:
 					$job->finished = true;
-					$job->triggerCallback('fail');
+					$job->triggerCallback(EnumCallback::Fail);
 					unset($this->jobList[ $handle ]);
 					break;
 				case EnumPacketType::WORK_DATA:
 					$job->data = $packet->getArgument(1);
 					$job->result = $job->result . $job->data;
-					$job->triggerCallback('data');
+					$job->triggerCallback(EnumCallback::Data);
 					break;
 				default:
 					break;
@@ -331,7 +332,7 @@ class Client {
 		$statusDetails->numerator = (int)$packet->getArgument(3);
 		$statusDetails->denominator = (int)$packet->getArgument(4);
 		$statusDetails->resultReceived = true;
-		$statusDetails->triggerCallback('complete');
+		$statusDetails->triggerCallback(EnumCallback::Complete);
 
 		unset($this->statusList[ $handle ]);
 	}

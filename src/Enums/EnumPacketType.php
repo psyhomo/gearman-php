@@ -20,7 +20,7 @@
  * THE SOFTWARE.
  */
 
-namespace Psyhomo\Gearman\Protocol;
+namespace Psyhomo\Gearman\Enums;
 
 
 /**

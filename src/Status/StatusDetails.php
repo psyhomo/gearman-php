@@ -24,6 +24,7 @@ namespace Psyhomo\Gearman\Status;
 
 
 use Psyhomo\Gearman\Client;
+use Psyhomo\Gearman\Enums\EnumCallback;
 
 /**
  * Used to share data between a returned JobStatus object and the gearman client object.
@@ -57,22 +58,22 @@ class StatusDetails {
 
 
 	/**
-	 * @param $type
+	 * @param EnumCallback $type
 	 * @param callable $fn
 	 * @return void
 	 */
-	public function addCallback($type, callable $fn): void {
-		$this->callbacks[ $type ][] = $fn;
+	public function addCallback(EnumCallback $type, callable $fn): void {
+		$this->callbacks[ $type->name ][] = $fn;
 	}
 
 
 	/**
-	 * @param $type
+	 * @param EnumCallback $type
 	 * @return void
 	 */
-	public function triggerCallback($type): void {
-		if (isset($this->callbacks[ $type ])) {
-			foreach ($this->callbacks[ $type ] as $fn) {
+	public function triggerCallback(EnumCallback $type): void {
+		if (isset($this->callbacks[ $type->name ])) {
+			foreach ($this->callbacks[ $type->name ] as $fn) {
 				call_user_func($fn);
 			}
 		}

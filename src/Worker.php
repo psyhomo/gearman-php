@@ -25,13 +25,13 @@ namespace Psyhomo\Gearman;
 
 use Exception;
 use InvalidArgumentException;
+use Psyhomo\Gearman\Enums\EnumPacketMagic;
+use Psyhomo\Gearman\Enums\EnumPacketType;
 use Psyhomo\Gearman\Exception\LostConnectionException;
 use Psyhomo\Gearman\Exception\NoRegisteredFunctionException;
 use Psyhomo\Gearman\Job\JobDetails;
 use Psyhomo\Gearman\Job\WorkerJob;
 use Psyhomo\Gearman\Protocol\Connection;
-use Psyhomo\Gearman\Protocol\EnumPacketMagic;
-use Psyhomo\Gearman\Protocol\EnumPacketType;
 use Psyhomo\Gearman\Protocol\Packet;
 
 /**
@@ -53,7 +53,7 @@ class Worker {
 	private bool $stop = false;
 
 	/** @var int|bool */
-	private int|bool $timeout = false;
+	private float|int|bool|null $timeout = null;
 
 
 	/**
@@ -77,10 +77,10 @@ class Worker {
 	 * Register a function with the server.
 	 * @param string $name The name of the function.
 	 * @param callable $callback A callback to be executed when a job is received.
-	 * @param int|null $timeout A time limit on how the server should wait for a response.
+	 * @param float|int|null $timeout A time limit on how the server should wait for a response.
 	 * @return $this
 	 */
-	public function registerFunction(string $name, callable $callback, int|null $timeout = null): static {
+	public function registerFunction(string $name, callable $callback, float|int|null $timeout = null): static {
 		$this->workerList[ $name ] = $callback;
 
 		if ($timeout === null) {

@@ -23,6 +23,8 @@
 namespace Psyhomo\Gearman\Protocol;
 
 
+use Psyhomo\Gearman\Enums\EnumPacketMagic;
+use Psyhomo\Gearman\Enums\EnumPacketType;
 use Psyhomo\Gearman\Exception\UnexpectedPacketException;
 use RangeException;
 

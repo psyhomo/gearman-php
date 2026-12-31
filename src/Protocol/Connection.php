@@ -22,6 +22,7 @@
 
 namespace Psyhomo\Gearman\Protocol;
 
+use Psyhomo\Gearman\Common\Timeout;
 use Psyhomo\Gearman\Exception\CouldNotConnectException;
 use Psyhomo\Gearman\Exception\EmptyServerListException;
 use Psyhomo\Gearman\Exception\LostConnectionException;
@@ -103,28 +104,26 @@ class Connection {
 	 * @param Packet $packet
 	 * @param bool|int $timeout
 	 */
-	public function writePacket(Packet $packet, bool|int $timeout = false): void {
+	public function writePacket(Packet $packet, bool|float $timeout = false): void {
 		if (!$this->stream) {
 			$this->connect($timeout);
 		}
 
-		$this->write((string)$packet, $timeout);
+		$this->write((string)$packet, new Timeout($timeout));
 	}
 
 
 	/**
 	 * @param string $data
-	 * @param bool|int $timeout
+	 * @param Timeout $timeout
 	 */
-	private function write(string $data, bool|int $timeout): void {
+	private function write(string $data, Timeout $timeout): void {
 		if (!$this->stream || feof($this->stream)) {
 			throw new NotConnectedException;
 		}
 
-		if ($timeout !== false) {
-			$sec = (int)($timeout / 1000);
-			$usec = ($timeout % 1000) * 1000;
-			stream_set_timeout($this->stream, $sec, $usec);
+		if ($timeout->isTimeout()) {
+			stream_set_timeout($this->stream, $timeout->getSec(), $timeout->getUsec());
 		}
 
 		$start = (int)(microtime(true) * 1000);
@@ -135,7 +134,7 @@ class Connection {
 			$this->popErrorHandler();
 			$end = (int)(microtime(true) * 1000);
 			if ($written === 0) {
-				if ($timeout !== false && $end - $start >= $timeout) {
+				if ($timeout->isTimeout() && $end - $start >= $timeout->getTimeout()) {
 					throw new TimeoutException;
 				} else {
 					throw new LostConnectionException;

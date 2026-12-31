@@ -20,6 +20,9 @@
 
 namespace Psyhomo\Gearman\Job;
 
+use Psyhomo\Gearman\Enums\EnumCallback;
+use Psyhomo\Gearman\Enums\EnumJobPriority;
+
 /**
  * Provides information regarding a job to a client.
  * @package Psyhomo\Gearman\Job
@@ -147,7 +150,7 @@ class ClientJob {
 	 * @return $this
 	 */
 	public function onStatus(callable $fn): static {
-		$this->addCallback('status', $fn);
+		$this->addCallback(EnumCallback::Status, $fn);
 
 		return $this;
 	}
@@ -158,7 +161,7 @@ class ClientJob {
 	 * @return $this
 	 */
 	public function onData(callable $fn): static {
-		$this->addCallback('data', $fn);
+		$this->addCallback(EnumCallback::Data, $fn);
 
 		return $this;
 	}
@@ -169,7 +172,7 @@ class ClientJob {
 	 * @return $this
 	 */
 	public function onWarning(callable $fn): static {
-		$this->addCallback('warning', $fn);
+		$this->addCallback(EnumCallback::Warning, $fn);
 
 		return $this;
 	}
@@ -180,7 +183,7 @@ class ClientJob {
 	 * @return $this
 	 */
 	public function onComplete(callable $fn): static {
-		$this->addCallback('complete', $fn);
+		$this->addCallback(EnumCallback::Complete, $fn);
 
 		return $this;
 	}
@@ -191,7 +194,7 @@ class ClientJob {
 	 * @return $this
 	 */
 	public function onFail(callable $fn): static {
-		$this->addCallback('fail', $fn);
+		$this->addCallback(EnumCallback::Fail, $fn);
 
 		return $this;
 	}
@@ -202,18 +205,18 @@ class ClientJob {
 	 * @return $this
 	 */
 	public function onException(callable $fn): static {
-		$this->addCallback('exception', $fn);
+		$this->addCallback(EnumCallback::Exception, $fn);
 
 		return $this;
 	}
 
 
 	/**
-	 * @param $type
-	 * @param $fn
+	 * @param EnumCallback $type
+	 * @param callable $fn
 	 * @return void
 	 */
-	private function addCallback($type, $fn): void {
+	private function addCallback(EnumCallback $type, callable $fn): void {
 		$wrapper = function () use ($fn) {
 			return call_user_func($fn, $this);
 		};

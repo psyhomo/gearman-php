@@ -23,8 +23,8 @@
 namespace Psyhomo\Gearman\Job;
 
 use InvalidArgumentException;
-use Psyhomo\Gearman\Protocol\EnumPacketMagic;
-use Psyhomo\Gearman\Protocol\EnumPacketType;
+use Psyhomo\Gearman\Enums\EnumPacketMagic;
+use Psyhomo\Gearman\Enums\EnumPacketType;
 use Psyhomo\Gearman\Protocol\Packet;
 
 /**
